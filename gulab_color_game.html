@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulab Color Game</title>
+<style>
+:root{--bg:#f3f5f9;--ink:#172033;--muted:#64748b;--card:#fff;--blue:#1479e8;--green:#20ad5a;--red:#e34d4d;--violet:#7042c6;--orange:#f58220;--teal:#19b7b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:#116fe0;color:white;padding:18px 16px;text-align:center;font-size:22px;font-weight:750;letter-spacing:.2px}
+main{max-width:680px;margin:18px auto;padding:0 12px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px #17203312}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.points{font-size:14px;color:var(--muted)}.points b{font-size:22px;color:var(--ink)}
+.timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--blue)}
+.period{color:var(--muted);font-size:13px;margin-top:8px}
+h2{font-size:17px;margin:0 0 12px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{border:0;border-radius:10px;padding:13px 8px;color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 2px 5px #0001}
+button:focus-visible{outline:3px solid #172033;outline-offset:2px}
+.green{background:var(--green)}.red{background:var(--red)}.violet{background:var(--violet)}
+.orange{background:var(--orange)}.teal{background:var(--teal)}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.num{background:#e9edf5;color:var(--ink);border:2px solid transparent}
+.num.selected,.size.selected{border:3px solid #172033;filter:brightness(.94)}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.result{background:#f0f6ff;border-radius:10px;padding:12px;margin-top:14px;min-height:48px}
+.result strong{color:#135eb3}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e8edf4}th{color:var(--muted);font-weight:650}
+.pill{display:inline-block;border-radius:99px;padding:3px 8px;color:#fff;font-weight:700;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 24px}
+@media(max-width:390px){.choices{gap:7px}button{font-size:14px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header>🌹 Gulab Color Game</header>
+<main>
+  <section class="card top">
+    <div><div class="points">आपके वर्चुअल पॉइंट्स</div><b id="points">100</b></div>
+    <div style="text-align:right"><div class="points">अगला राउंड</div><div class="timer" id="timer">02:00</div></div>
+    <div class="period" style="width:100%">Period: <b id="period">1</b></div>
+  </section>
+  <section class="card">
+    <h2>1. एक रंग चुनें</h2>
+    <div class="choices">
+      <button class="green" data-kind="color" data-value="Green">Green</button>
+      <button class="violet" data-kind="color" data-value="Violet">Violet</button>
+      <button class="red" data-kind="color" data-value="Red">Red</button>
+    </div>
+    <h2 style="margin-top:18px">2. या एक नंबर चुनें</h2>
+    <div class="numbers" id="numbers">
+      <button class="num" data-kind="number" data-value="0">0</button>
+      <button class="num" data-kind="number" data-value="1">1</button>
+      <button class="num" data-kind="number" data-value="2">2</button>
+      <button class="num" data-kind="number" data-value="3">3</button>
+      <button class="num" data-kind="number" data-value="4">4</button>
+      <button class="num" data-kind="number" data-value="5">5</button>
+      <button class="num" data-kind="number" data-value="6">6</button>
+      <button class="num" data-kind="number" data-value="7">7</button>
+      <button class="num" data-kind="number" data-value="8">8</button>
+      <button class="num" data-kind="number" data-value="9">9</button>
+    </div>
+    <div class="sizes">
+      <button class="orange size" data-kind="size" data-value="Big">BIG (5–9)</button>
+      <button class="teal size" data-kind="size" data-value="Small">SMALL (0–4)</button>
+    </div>
+    <div class="result" id="status" aria-live="polite">अपना विकल्प चुनें। सही अनुमान पर 10 वर्चुअल पॉइंट मिलेंगे।</div>
+    <p class="note">यह केवल अभ्यास/मनोरंजन के लिए डेमो है। कोई पैसा जमा, दांव, रिचार्ज या निकासी नहीं है। पॉइंट्स की कोई नकद कीमत नहीं है।</p>
+  </section>
+  <section class="card">
+    <h2>रिजल्ट हिस्ट्री</h2>
+    <table><thead><tr><th>Period</th><th>Number</th><th>Color</th><th>Size</th></tr></thead><tbody id="history"><tr><td colspan="4" style="color:#64748b">अभी कोई रिजल्ट नहीं</td></tr></tbody></table>
+  </section>
+  <footer>Gulab Color Game · Virtual points only</footer>
+</main>
+<script>
+let points=100, period=1, seconds=120, selection=null, history=[];
+const $=id=>document.getElementById(id);
+function renderPoints(){$('points').textContent=points}
+function choose(kind,value){
+  selection={kind,value};
+  document.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));
+  const b=[...document.querySelectorAll('button')].find(x=>x.dataset.kind===kind&&x.dataset.value===value);
+  if(b)b.classList.add('selected');
+  $('status').textContent=`आपने ${value} चुना है। राउंड खत्म होने पर रिजल्ट आएगा।`;
+}
+document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.kind,b.dataset.value)));
+function colorFor(n){return n===0||n===5?'Violet':(n%2===0?'Red':'Green')}
+function addHistory(row){
+ history.unshift(row);history=history.slice(0,8);
+ $('history').innerHTML=history.map(r=>`<tr><td>${r.period}</td><td>${r.number}</td><td><span class="pill" style="background:${r.color==='Green'?'#20ad5a':r.color==='Red'?'#e34d4d':'#7042c6'}">${r.color}</span></td><td>${r.size}</td></tr>`).join('');
+}
+function finishRound(){
+ const n=Math.floor(Math.random()*10), color=colorFor(n), size=n>=5?'Big':'Small';
+ let msg=`रिजल्ट: ${n} · ${color} · ${size}. `;
+ if(selection){
+   const won=(selection.kind==='number'&&Number(selection.value)===n)||(selection.kind==='color'&&selection.value===color)||(selection.kind==='size'&&selection.value===size);
+   if(won){points+=10;msg+='सही अनुमान! +10 वर्चुअल पॉइंट्स।';}
+   else msg+='इस बार अनुमान सही नहीं था।';
+ } else msg+='इस राउंड में आपने कोई विकल्प नहीं चुना।';
+ $('status').innerHTML=`<strong>${msg}</strong>`;renderPoints();
+ addHistory({period,number:n,color,size});
+ period++;$('period').textContent=period;selection=null;
+ document.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));
+}
+function tick(){
+ seconds--;if(seconds<=0){finishRound();seconds=120;}
+ const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');
+ $('timer').textContent=`${m}:${s}`;
+}
+setInterval(tick,1000);
+</script>
+</body></html>
